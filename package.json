@@ -1,0 +1,28 @@
+{
+  "name": "player-plus",
+  "productName": "Player Plus",
+  "version": "1.0.0",
+  "description": "Player Plus — Next-generation cinematic video, movies, series, and IPTV/HLS player for Windows with smart Arabic RTL & dual subtitles, 10-band EQ, and zero ads.",
+  "author": {
+    "name": "Player Plus Studio",
+    "email": "support@playerplus.app"
+  },
+  "license": "MIT",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "web": "python3 -m http.server 4173 --directory app",
+    "build:win": "electron-builder --win nsis --x64",
+    "build:win:portable": "electron-builder --win portable --x64",
+    "build:win:dir": "electron-builder --win dir --x64",
+    "build:msix": "electron-builder --win appx --x64",
+    "build:all-win": "electron-builder --win nsis portable dir --x64"
+  },
+  "dependencies": {
+    "hls.js": "^1.5.17"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  }
+}

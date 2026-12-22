@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Player Plus — Pro cinematic video player for movies, series, and live streams with Arabic RTL & dual subtitles, 10-band EQ, and zero ads.">
+  <title>Player Plus — Cinema Video Player</title>
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Custom Frameless Titlebar -->
+    <header class="titlebar" id="titlebar">
+      <div class="titlebar-brand">
+        <img src="assets/logo.png" alt="Player Plus">
+        <span>Player <span class="plus">Plus</span></span>
+      </div>
+
+      <div class="titlebar-search">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input id="globalSearch" type="search" data-i18n-placeholder="searchPlaceholder" placeholder="ابحث في الأفلام، المسلسلات، القنوات...">
+      </div>
+
+      <div class="titlebar-actions">
+        <button class="tb-chip" id="btnShortcuts" title="Keyboard Shortcuts (?)" aria-label="Shortcuts">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M7 15h10"/></svg>
+          <span>?</span>
+        </button>
+        <button class="tb-chip" id="btnLangToggle" aria-label="Switch Language">EN</button>
+        <button class="tb-chip" id="btnPinTopTitle" data-i18n-title="pinTop" title="Always on Top" aria-label="Pin on top">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17v5M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg>
+        </button>
+        <div class="win-controls hidden" id="winControls">
+          <button class="win-btn" id="winMin" aria-label="Minimize">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg>
+          </button>
+          <button class="win-btn" id="winMax" aria-label="Maximize">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="1"/></svg>
+          </button>
+          <button class="win-btn close" id="winClose" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Library Workspace -->
+    <div class="workspace" id="libraryWorkspace">
+      <nav class="sidebar" aria-label="Main navigation">
+        <div class="nav-group">
+          <button class="nav-item active" data-view="home" id="navHome">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+            <span data-i18n="navHome">الرئيسية</span>
+          </button>
+          <button class="nav-item" data-view="movies" id="navMovies">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 12h20M2 8h5M2 16h5M17 8h5M17 16h5"/></svg>
+            <span data-i18n="navMovies">الأفلام</span>
+            <em class="nav-badge" id="badgeMovies">0</em>
+          </button>
+          <button class="nav-item" data-view="series" id="navSeries">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M17 2l-5 5-5-5"/></svg>
+            <span data-i18n="navSeries">المسلسلات</span>
+            <em class="nav-badge" id="badgeSeries">0</em>
+          </button>
+          <button class="nav-item" data-view="streams" id="navStreams">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49M7.76 16.24a6 6 0 0 1 0-8.49M19.07 4.93a10 10 0 0 1 0 14.14M4.93 19.07a10 10 0 0 1 0-14.14"/></svg>
+            <span data-i18n="navStreams">البث و IPTV</span>
+            <em class="nav-badge" id="badgeStreams">0</em>
+          </button>
+          <button class="nav-item" data-view="favorites" id="navFavorites">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            <span data-i18n="navFavorites">المفضلة</span>
+            <em class="nav-badge" id="badgeFavs">0</em>
+          </button>
+          <button class="nav-item" data-view="history" id="navHistory">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span data-i18n="navHistory">السجل</span>
+          </button>
+        </div>
+
+        <div class="sidebar-divider"></div>
+
+        <div class="nav-group">
+          <button class="nav-item" data-view="settings" id="navSettings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.4 1.1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span data-i18n="navSettings">الإعدادات</span>
+          </button>
+        </div>
+
+        <div class="sidebar-quick">
+          <button class="btn btn-primary btn-sm" id="sideOpenFile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5v14"/></svg>
+            <span data-i18n="btnOpenVideo">فتح فيديو</span>
+          </button>
+          <button class="btn btn-ghost btn-sm" id="sideOpenUrl">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span data-i18n="btnOpenUrl">تشغيل رابط / M3U8</span>
+          </button>
+        </div>
+      </nav>
+
+      <main class="content-area" id="mainContent"></main>
+    </div>
+
+    <!-- Full-Viewport Video Player Stage -->
+    <section class="player-view hidden" id="playerView" aria-label="Video Player">
+      <div class="player-stage controls-visible" id="playerStage">
+        <video id="videoEl" playsinline crossorigin="anonymous"></video>
+
+        <!-- Dual Subtitle Stage -->
+        <div class="subtitle-stage sub-stage-shadow" id="subtitleStage">
+          <div class="sub-line primary hidden" id="subPrimaryEl"></div>
+          <div class="sub-line secondary hidden" id="subSecondaryEl"></div>
+        </div>
+
+        <!-- Centered OSD Pill -->
+        <div class="osd-pill" id="osdPill"></div>
+
+        <!-- Top Bar -->
+        <div class="player-topbar">
+          <div class="player-title-wrap">
+            <button class="ctrl-btn" id="btnBackLibrary" data-i18n-title="btnBackLibrary" title="Back to Library">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+              <span data-i18n="btnBackLibrary">المكتبة</span>
+            </button>
+            <div style="min-width:0">
+              <div class="player-now-title" id="playerNowTitle">—</div>
+              <div class="player-now-sub" id="playerNowSub"></div>
+            </div>
+          </div>
+          <div class="player-top-actions">
+            <button class="ctrl-btn" id="btnPlayerFav" title="Favorite" aria-label="Favorite">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </button>
+            <button class="ctrl-btn" id="btnScreenshot" data-i18n-title="screenshot" title="Screenshot" aria-label="Screenshot">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            </button>
+            <button class="ctrl-btn" id="btnBookmarkNow" data-i18n-title="addBookmark" title="Add Bookmark" aria-label="Bookmark">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            </button>
+            <button class="ctrl-btn" id="btnToggleDrawer" aria-label="Studio Controls">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h16"/><circle cx="18" cy="12" r="2"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Auto-Next Episode Countdown -->
+        <div class="next-ep-card" id="nextEpCard">
+          <div class="label"><span data-i18n="nextEpisodeIn">تشغيل الحلقة التالية خلال</span> <strong id="nextEpCountdown">5</strong>s</div>
+          <div class="title" id="nextEpTitle">—</div>
+          <div class="actions">
+            <button class="btn btn-primary btn-sm" id="btnPlayNextNow" data-i18n="playNextNow">تشغيل الآن</button>
+            <button class="btn btn-ghost btn-sm" id="btnCancelNext" data-i18n="cancelNext">إلغاء</button>
+          </div>
+        </div>
+
+        <!-- Floating Glass Transport Bar -->
+        <div class="player-controls" id="playerControls">
+          <div class="seek-wrap" id="seekWrap">
+            <div class="seek-track" id="seekTrack">
+              <div class="seek-buffer" id="seekBuffer"></div>
+              <div class="seek-ab-range" id="seekABRange"></div>
+              <div class="seek-fill" id="seekFill"></div>
+              <div id="seekMarkers"></div>
+              <div class="seek-thumb" id="seekThumb"></div>
+            </div>
+            <div class="seek-tooltip" id="seekTooltip">00:00</div>
+          </div>
+
+          <div class="controls-row">
+            <div class="ctrl-group">
+              <button class="ctrl-btn play-main" id="btnPlayPause" aria-label="Play/Pause">
+                <svg id="iconPlay" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
+                <svg id="iconPause" class="hidden" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+              </button>
+              <button class="ctrl-btn" id="btnPrevEp" title="Previous Episode" aria-label="Previous">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+              </button>
+              <button class="ctrl-btn" id="btnBack10" title="-10s (Left Arrow)" aria-label="Rewind 10s">-10s</button>
+              <button class="ctrl-btn" id="btnFwd10" title="+10s (Right Arrow)" aria-label="Forward 10s">+10s</button>
+              <button class="ctrl-btn" id="btnNextEp" title="Next Episode" aria-label="Next">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 18h2V6h-2zm-10 0l8.5-6L6 6z"/></svg>
+              </button>
+              <span class="time-readout" id="timeReadout">00:00 / 00:00</span>
+            </div>
+
+            <div class="ctrl-group">
+              <div class="vol-wrap">
+                <button class="ctrl-btn" id="btnMute" title="Mute (M)" aria-label="Mute">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                </button>
+                <input type="range" min="0" max="200" value="100" class="vol-slider" id="volSlider" aria-label="Volume Boost">
+                <span class="boost-pill" id="volPct">100%</span>
+              </div>
+
+              <select class="speed-select" id="speedSelect" title="Playback Speed" aria-label="Speed">
+                <option value="0.25">0.25x</option>
+                <option value="0.5">0.5x</option>
+                <option value="0.75">0.75x</option>
+                <option value="1" selected>1x</option>
+                <option value="1.25">1.25x</option>
+                <option value="1.5">1.5x</option>
+                <option value="1.75">1.75x</option>
+                <option value="2">2x</option>
+                <option value="2.5">2.5x</option>
+                <option value="3">3x</option>
+                <option value="4">4x</option>
+              </select>
+
+              <button class="ctrl-btn" id="btnSubQuick" title="Subtitles Panel (S)" aria-label="Subtitles">CC</button>
+              <button class="ctrl-btn" id="btnAspectQuick" title="Aspect Ratio (A)" aria-label="Aspect Ratio">16:9</button>
+              <button class="ctrl-btn" id="btnPiP" data-i18n-title="pip" title="Picture-in-Picture" aria-label="PiP">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="11" y="11" width="9" height="7" rx="1" fill="currentColor" opacity="0.5"/></svg>
+              </button>
+              <button class="ctrl-btn" id="btnFullscreen" data-i18n-title="fullscreen" title="Fullscreen (F)" aria-label="Fullscreen">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pro Studio Side Drawer -->
+      <aside class="studio-drawer" id="studioDrawer" aria-label="Player Studio Controls">
+        <div class="drawer-inner">
+          <div class="drawer-tabs">
+            <button class="drawer-tab active" data-tab="subtitles" data-i18n="tabSubtitles">الترجمة</button>
+            <button class="drawer-tab" data-tab="audio" data-i18n="tabAudio">الصوت / EQ</button>
+            <button class="drawer-tab" data-tab="video" data-i18n="tabVideo">الصورة</button>
+            <button class="drawer-tab" data-tab="queue" data-i18n="tabQueue">قائمة التشغيل</button>
+            <button class="drawer-tab" data-tab="info" data-i18n="tabInfo">العلامات والملف</button>
+          </div>
+          <div class="drawer-body">
+            <!-- Subtitles Tab -->
+            <div class="drawer-panel active" data-panel="subtitles">
+              <div class="field-group">
+                <div class="field-label"><span data-i18n="primarySub">الترجمة الأساسية</span> <strong id="primarySubName">—</strong></div>
+                <div style="display:flex;gap:6px">
+                  <button class="btn btn-primary btn-sm" style="flex:1" id="btnLoadPrimarySub" data-i18n="btnAddSub">إضافة ترجمة</button>
+                  <button class="btn btn-ghost btn-sm" id="btnClearPrimarySub" data-i18n="btnClearSub">إزالة</button>
+                </div>
+              </div>
+              <div class="field-group">
+                <div class="field-label"><span data-i18n="secondarySub">الترجمة الثانوية (مزدوجة)</span> <strong id="secondarySubName">—</strong></div>
+                <div style="display:flex;gap:6px">
+                  <button class="btn btn-secondary btn-sm" style="flex:1" id="btnLoadSecondarySub" data-i18n="btnAddSub">إضافة ترجمة</button>
+                  <button class="btn btn-ghost btn-sm" id="btnClearSecondarySub" data-i18n="btnClearSub">إزالة</button>
+                </div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="subEncodingSelect" data-i18n="subEncoding">ترميز الملف</label>
+                <select class="select-ctrl" id="subEncodingSelect">
+                  <option value="auto" data-i18n="encodingAuto">تلقائي ذكي (عربي CP1256 / UTF-8)</option>
+                  <option value="utf-8">UTF-8</option>
+                  <option value="windows-1256">Windows-1256 (Arabic)</option>
+                  <option value="iso-8859-6">ISO-8859-6 (Arabic)</option>
+                  <option value="windows-1252">Windows-1252 (Latin)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <div class="field-label"><span data-i18n="subSync">مزامنة التوقيت (مللي ثانية)</span></div>
+                <div class="stepper-row">
+                  <button class="btn btn-ghost btn-sm" id="subSyncMinus500">-500</button>
+                  <button class="btn btn-ghost btn-sm" id="subSyncMinus50">-50</button>
+                  <span class="val" id="subSyncVal">0 ms</span>
+                  <button class="btn btn-ghost btn-sm" id="subSyncPlus50">+50</button>
+                  <button class="btn btn-ghost btn-sm" id="subSyncPlus500">+500</button>
+                </div>
+              </div>
+              <div class="field-group">
+                <div class="field-label"><span data-i18n="subSize">حجم الخط</span> <strong id="subSizeVal">28px</strong></div>
+                <input type="range" min="16" max="54" value="28" class="range-ctrl" id="subSizeRange">
+              </div>
+              <div class="field-group">
+                <div class="field-label"><span data-i18n="subPosition">الارتفاع</span> <strong id="subPosVal">9%</strong></div>
+                <input type="range" min="4" max="32" value="9" class="range-ctrl" id="subPosRange">
+              </div>
+              <div class="field-group">
+                <div class="field-label"><span data-i18n="subBgOpacity">شفافية الخلفية</span> <strong id="subOpacityVal">52%</strong></div>
+                <input type="range" min="0" max="95" value="52" class="range-ctrl" id="subOpacityRange">
+              </div>
+              <div class="field-group">
+                <span class="field-label" data-i18n="subStyle">نمط الإبراز</span>
+                <div class="chip-grid" id="subStyleChips">
+                  <button class="chip-btn active" data-style="shadow" data-i18n="styleShadow">ظل سينمائي</button>
+                  <button class="chip-btn" data-style="box" data-i18n="styleBox">صندوق داكن</button>
+                  <button class="chip-btn" data-style="outline" data-i18n="styleOutline">حد واضح</button>
+                </div>
+              </div>
+              <div class="field-group">
+                <span class="field-label" data-i18n="subColor">لون النص</span>
+                <div style="display:flex;gap:8px" id="subColorChips">
+                  <button class="chip-btn active" data-color="#FFFFFF" style="flex:1">أبيض</button>
+                  <button class="chip-btn" data-color="#FDE047" style="flex:1;color:#fde047">أصفر</button>
+                  <button class="chip-btn" data-color="#7DD3FC" style="flex:1;color:#7dd3fc">سماوي</button>
+                  <button class="chip-btn" data-color="#86EFAC" style="flex:1;color:#86efac">أخضر</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Audio / EQ Tab -->
+            <div class="drawer-panel" data-panel="audio">
+              <div class="field-group">
+                <div class="field-label"><span data-i18n="audioBoost">تضخيم الصوت (Boost)</span> <strong id="eqBoostVal">100%</strong></div>
+                <input type="range" min="0" max="200" value="100" class="range-ctrl" id="eqBoostRange">
+              </div>
+              <div class="field-group">
+                <span class="field-label" data-i18n="eqPreset">إعداد المعادل</span>
+                <div class="chip-grid" id="eqPresets">
+                  <button class="chip-btn active" data-preset="flat" data-i18n="presetFlat">متوازن</button>
+                  <button class="chip-btn" data-preset="cinema" data-i18n="presetCinema">سينما</button>
+                  <button class="chip-btn" data-preset="vocal" data-i18n="presetVocal">وضوح الحوار</button>
+                  <button class="chip-btn" data-preset="bass" data-i18n="presetBass">تعزيز الباس</button>
+                  <button class="chip-btn" data-preset="night" data-i18n="presetNight">وضع ليلي</button>
+                  <button class="chip-btn" data-preset="action" data-i18n="presetAction">أكشن</button>
+                </div>
+              </div>
+              <div class="eq-grid" id="eqGrid"></div>
+            </div>
+
+            <!-- Video Picture Tab -->
+            <div class="drawer-panel" data-panel="video">
+              <div class="field-group">
+                <div class="field-label"><span data-i18n="brightness">السطوع</span> <strong id="fltBrightVal">100%</strong></div>
+                <input type="range" min="40" max="180" value="100" class="range-ctrl" id="fltBright">
+              </div>
+              <div class="field-group">
+                <div class="field-label"><span data-i18n="contrast">التباين</span> <strong id="fltContrastVal">100%</strong></div>
+                <input type="range" min="40" max="180" value="100" class="range-ctrl" id="fltContrast">
+              </div>
+              <div class="field-group">
+                <div class="field-label"><span data-i18n="saturation">التشبع</span> <strong id="fltSatVal">100%</strong></div>
+                <input type="range" min="0" max="220" value="100" class="range-ctrl" id="fltSat">
+              </div>
+              <div class="field-group">
+                <span class="field-label" data-i18n="aspectRatio">نسبة العرض</span>
+                <div class="chip-grid" id="aspectChips">
+                  <button class="chip-btn active" data-aspect="contain">Fit</button>
+                  <button class="chip-btn" data-aspect="cover">Crop</button>
+                  <button class="chip-btn" data-aspect="fill">Stretch</button>
+                  <button class="chip-btn" data-aspect="16:9">16:9</button>
+                  <button class="chip-btn" data-aspect="4:3">4:3</button>
+                  <button class="chip-btn" data-aspect="21:9">21:9</button>
+                </div>
+              </div>
+              <div class="field-group">
+                <span class="field-label" data-i18n="rotation">التدوير</span>
+                <div style="display:flex;gap:6px">
+                  <button class="btn btn-secondary btn-sm" style="flex:1" id="btnRotate">90° ↻</button>
+                  <button class="btn btn-secondary btn-sm" style="flex:1" id="btnFlipH" data-i18n="flipH">عكس أفقي</button>
+                </div>
+              </div>
+              <div class="field-group">
+                <div class="field-label"><span data-i18n="abLoop">تكرار A-B</span> <strong id="abStatus">—</strong></div>
+                <div style="display:flex;gap:6px">
+                  <button class="btn btn-ghost btn-sm" style="flex:1" id="btnSetA" data-i18n="setA">تحديد A</button>
+                  <button class="btn btn-ghost btn-sm" style="flex:1" id="btnSetB" data-i18n="setB">تحديد B</button>
+                  <button class="btn btn-ghost btn-sm" id="btnClearAB" data-i18n="clearAB">إلغاء</button>
+                </div>
+              </div>
+              <div class="field-group">
+                <div class="field-label"><span data-i18n="sleepTimer">مؤقت النوم</span> <strong id="sleepStatus">Off</strong></div>
+                <div class="chip-grid" id="sleepChips">
+                  <button class="chip-btn active" data-sleep="0" data-i18n="sleepOff">إيقاف</button>
+                  <button class="chip-btn" data-sleep="15">15m</button>
+                  <button class="chip-btn" data-sleep="30">30m</button>
+                  <button class="chip-btn" data-sleep="45">45m</button>
+                  <button class="chip-btn" data-sleep="60">60m</button>
+                  <button class="chip-btn" data-sleep="end" data-i18n="sleepEnd">نهاية</button>
+                </div>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="btnResetVideo" data-i18n="resetVideo">إعادة ضبط الصورة</button>
+            </div>
+
+            <!-- Queue Tab -->
+            <div class="drawer-panel" data-panel="queue" id="queuePanel"></div>
+
+            <!-- Bookmarks & Info Tab -->
+            <div class="drawer-panel" data-panel="info">
+              <button class="btn btn-primary btn-sm" id="btnAddBookmarkPanel" data-i18n="addBookmark">إضافة علامة عند اللحظة الحالية</button>
+              <div class="field-label" data-i18n="bookmarksTitle">العلامات المحفوظة</div>
+              <div id="bookmarksList" style="display:flex;flex-direction:column;gap:6px"></div>
+              <div class="sidebar-divider"></div>
+              <div class="field-label" data-i18n="mediaInfo">معلومات الملف</div>
+              <div id="mediaInfoBox"></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Open URL / M3U8 Modal -->
+    <div class="modal-backdrop" id="urlModal">
+      <div class="modal">
+        <h2 data-i18n="openUrlTitle">تشغيل رابط فيديو أو بث مباشر (HLS / M3U8)</h2>
+        <div class="field-group" style="margin-bottom:12px">
+          <label class="field-label" for="streamUrlInput" data-i18n="urlLabel">الرابط (MP4 / WebM / M3U8)</label>
+          <input id="streamUrlInput" class="input-ctrl" type="url" dir="ltr" placeholder="https://example.com/movie.mp4 or live/stream.m3u8">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="streamTitleInput" data-i18n="titleLabel">اسم العرض (اختياري)</label>
+          <input id="streamTitleInput" class="input-ctrl" type="text" placeholder="My Live Channel">
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" id="btnUrlCancel" data-i18n="btnCancel">إلغاء</button>
+          <button class="btn btn-secondary" id="btnUrlSave" data-i18n="btnSaveToStreams">حفظ في البث</button>
+          <button class="btn btn-primary" id="btnUrlPlay" data-i18n="btnPlayNow">تشغيل الآن</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Keyboard Shortcuts Modal -->
+    <div class="modal-backdrop" id="shortcutsModal">
+      <div class="modal" style="max-width:580px">
+        <h2 data-i18n="shortcutsTitle">اختصارات لوحة المفاتيح</h2>
+        <div class="shortcut-grid">
+          <div class="shortcut-row"><span>تشغيل / إيقاف</span><kbd>Space</kbd></div>
+          <div class="shortcut-row"><span>ملء الشاشة</span><kbd>F</kbd></div>
+          <div class="shortcut-row"><span>تقديم / تأخير 10ث</span><kbd>← / →</kbd></div>
+          <div class="shortcut-row"><span>إطار تالي / سابق</span><kbd>, / .</kbd></div>
+          <div class="shortcut-row"><span>رفع / خفض الصوت</span><kbd>↑ / ↓</kbd></div>
+          <div class="shortcut-row"><span>كتم الصوت</span><kbd>M</kbd></div>
+          <div class="shortcut-row"><span>مزامنة الترجمة ±50ms</span><kbd>[ / ]</kbd></div>
+          <div class="shortcut-row"><span>الترجمة</span><kbd>S</kbd></div>
+          <div class="shortcut-row"><span>نسبة العرض</span><kbd>A</kbd></div>
+          <div class="shortcut-row"><span>علامة زمنية</span><kbd>B</kbd></div>
+          <div class="shortcut-row"><span>لقطة شاشة</span><kbd>C</kbd></div>
+          <div class="shortcut-row"><span>رجوع / إغلاق</span><kbd>Esc</kbd></div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-primary" id="btnCloseShortcuts">OK</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hidden File Inputs (for web & fallback) -->
+    <input type="file" id="inputVideoFiles" multiple accept="video/*,audio/*,.mkv,.avi,.mov,.m4v,.ts,.flv,.wmv" hidden>
+    <input type="file" id="inputFolderFiles" webkitdirectory multiple hidden>
+    <input type="file" id="inputPlaylistFile" accept=".m3u,.m3u8" hidden>
+    <input type="file" id="inputPrimarySub" accept=".srt,.vtt,.ass,.ssa" hidden>
+    <input type="file" id="inputSecondarySub" accept=".srt,.vtt,.ass,.ssa" hidden>
+
+    <!-- Drag & Drop Overlay -->
+    <div class="drop-overlay" id="dropOverlay">
+      <h2 data-i18n="dropTitle">أفلت الملفات هنا للتشغيل الفوري</h2>
+      <p data-i18n="dropSub">يدعم الفيديو، المجلدات، الترجمة (.srt / .vtt / .ass) وقوائم .m3u/.m3u8</p>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+  </div>
+
+  <script src="vendor/hls.min.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/subtitles.js"></script>
+  <script src="js/library.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/demo.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
