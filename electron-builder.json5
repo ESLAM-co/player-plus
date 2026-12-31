@@ -22,7 +22,7 @@
     { ext: 'avi', name: 'AVI Video', role: 'Viewer' },
     { ext: 'm4v', name: 'M4V Video', role: 'Viewer' },
     { ext: 'm3u', name: 'M3U Playlist', role: 'Viewer' },
-    { ext: 'm3u8', name: 'HLS / M3U8 Playlist', role: 'Viewer' }
+    { ext: 'm3u8', name: 'HLS M3U8 Playlist', role: 'Viewer' }
   ],
   win: {
     target: [
